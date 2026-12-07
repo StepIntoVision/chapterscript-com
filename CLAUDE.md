@@ -9,11 +9,11 @@ Guidance for Claude Code when working in this repository.
 immersive, interactive spatial experiences) and the **ChapterPlayer** runtime
 (the open source Swift runtime that plays them on Apple Vision Pro).
 
-Pure static HTML/CSS/JS. No build step, no framework, no package.json. Google
-Fonts is the only external dependency. Deploys to GitHub Pages from
-StepIntoVision/chapterscript-com (moved from mike-bundy 2026-11-04; `CNAME` +
-`.nojekyll` are load-bearing). Served locally by Laravel Herd (from ~/www) at
-http://chapterscript.test. All links are root-relative.
+Hostinger deploys `main` from `StepIntoVision/chapterscript-com`. The HTML,
+CSS, and JavaScript need no build step. All internal links are root-relative.
+The homepage form requires PHP and MariaDB. GitHub Pages cannot run it.
+Keep credentials outside the public directory and Git. See the [README](README.md)
+for local previews, Hostinger setup, and the browser console test.
 
 Sister sites, each with its own look (do not borrow their themes):
 maestrostud.io (dark indigo storybook, Fraunces) and implement.studio (warm
@@ -82,7 +82,7 @@ stories".
 ## Verification (run after any change)
 
 ```bash
-cd ~/www/chapterscript
+cd "$(git rev-parse --show-toplevel)"
 
 # no forbidden strings (must print nothing)
 grep -rni "chapter vision\|chapter studio\|vision studio\|sharedvisions\|afterburn\|maestrokit\|chapterengine" \
@@ -93,13 +93,13 @@ grep -rn "Chapterscript\|chapterScript\|ChapterScript\b" index.html | grep -v "C
 grep -rn "Chapterplayer\|chapterPlayer" index.html 404.html README.md
 
 # every internal href resolves
-grep -rhoE 'href="/[^"#]*"' index.html format.html player.html 404.html | sed 's/href="//;s/"//' | sort -u | \
+grep -rhoE 'href="/[^"]*"' index.html format.html player.html 404.html | sed 's/href="//;s/[?#"].*$//' | sort -u | \
   while read u; do [ "$u" = "/" ] || [ -f ".$u" ] || echo "MISSING: $u"; done
 
 # every anchor href has a matching id
 grep -oE 'href="#[^"]*"' index.html | sed 's/href="#//;s/"//' | sort -u | \
   while read a; do grep -q "id=\"$a\"" index.html || echo "MISSING ANCHOR: #$a"; done
 
-# pages actually serve
-curl -s -o /dev/null -w "%{http_code}\n" http://chapterscript.test/
+# Use the local preview from the README, or set SITE_URL to the Herd URL.
+curl -s -o /dev/null -w "%{http_code}\n" "${SITE_URL:-http://127.0.0.1:8080/}"
 ```
